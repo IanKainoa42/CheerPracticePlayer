@@ -11,10 +11,13 @@ struct HomeView: View {
             ZStack {
                 PPColors.background.ignoresSafeArea()
 
-                if library.mixes.isEmpty {
-                    emptyState
-                } else {
-                    libraryList
+                VStack(spacing: 0) {
+                    StuntScopePromoBanner()
+                    if library.mixes.isEmpty {
+                        emptyState
+                    } else {
+                        libraryList
+                    }
                 }
             }
             .navigationTitle("Library")
@@ -30,6 +33,61 @@ struct HomeView: View {
                         .accessibilityLabel("Import Mix")
                     }
                 }
+            }
+        }
+    }
+
+    // MARK: - StuntScope
+
+    /// Library stays the first tab, so this is what existing installs see.
+    /// StuntScope 1.0 is free on the App Store for a limited time.
+    private struct StuntScopePromoBanner: View {
+        @AppStorage("dismissedStuntScopeFreePromo") private var dismissed = false
+        @Environment(\.openURL) private var openURL
+
+        private static let storeURL = URL(string: "https://apps.apple.com/app/id6823235453")!
+
+        var body: some View {
+            if !dismissed {
+                HStack(alignment: .center, spacing: 8) {
+                    Button { openURL(Self.storeURL) } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: "video.badge.waveform")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(PPColors.background)
+                                .frame(width: 40, height: 40)
+                                .background(PPColors.accentYellow, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("StuntScope")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                Text("Free right now")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(PPColors.accentYellow)
+                                Text("Record a stunt or tumbling pass. The replay opens the moment you stop.")
+                                    .font(.caption)
+                                    .foregroundStyle(.white.opacity(0.7))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("StuntScope, free right now. Opens the App Store.")
+
+                    Button { dismissed = true } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .frame(width: 28, height: 28)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss StuntScope announcement")
+                }
+                .padding(12)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
         }
     }
