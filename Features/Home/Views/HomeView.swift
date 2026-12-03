@@ -39,6 +39,15 @@ struct HomeView: View {
 
     // MARK: - StuntScope
 
+    /// The StuntScope "free right now" promo. Its last day is 31 December 2026 on the device's clock;
+    /// from 1 January 2027 the announcement stops showing by itself, so a build that is never updated
+    /// does not keep saying it after the subscription starts.
+    private enum StuntScopeFreePromo {
+        static let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
+                                        year: 2027, month: 1, day: 1).date ?? .distantPast
+        static var isActive: Bool { Date() < end }
+    }
+
     /// Library stays the first tab, so this is what existing installs see.
     /// StuntScope 1.0 is free on the App Store for a limited time.
     private struct StuntScopePromoBanner: View {
@@ -48,7 +57,7 @@ struct HomeView: View {
         private static let storeURL = URL(string: "https://apps.apple.com/app/id6823235453")!
 
         var body: some View {
-            if !dismissed {
+            if !dismissed && StuntScopeFreePromo.isActive {
                 HStack(alignment: .center, spacing: 8) {
                     Button { openURL(Self.storeURL) } label: {
                         HStack(alignment: .top, spacing: 12) {
