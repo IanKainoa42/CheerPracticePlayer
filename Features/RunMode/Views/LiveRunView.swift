@@ -323,13 +323,15 @@ struct LiveRunView: View {
                         .foregroundStyle(PPColors.textPrimary)
                     if !isComplete {
                         HStack(spacing: 4) {
-                            ForEach(1...block.reps, id: \.self) { rep in
-                                PipDot(
-                                    isCredited: rep <= attempted,
-                                    isPlayingNow: rep == playingRep,
-                                    accent: accent,
-                                    size: 9
-                                )
+                            if block.reps > 0 {
+                                ForEach(1...block.reps, id: \.self) { rep in
+                                    PipDot(
+                                        isCredited: rep <= attempted,
+                                        isPlayingNow: rep == playingRep,
+                                        accent: accent,
+                                        size: 9
+                                    )
+                                }
                             }
                             Text("\(attempted)/\(block.reps)")
                                 .font(PPFonts.mono(11))

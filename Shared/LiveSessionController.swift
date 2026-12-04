@@ -750,15 +750,26 @@ final class LiveSessionController {
 
     // MARK: - Waveform
 
+    /// The file whose samples are loaded or loading, so a session edit that
+    /// keeps the same mix does not decode the whole file again.
+    private var waveformURL: URL?
+
     private func loadWaveformIfNeeded() {
         guard let mix = session.mix else {
+            waveformURL = nil
             waveformSamples = []
             return
         }
         let url = mix.localURL
+        guard url != waveformURL else { return }
+        waveformURL = url
         Task {
             let samples = (try? await WaveformExtractor.extractSamples(from: url)) ?? []
+            // Another mix (or none) may have been picked while this one decoded.
+            guard self.waveformURL == url else { return }
             self.waveformSamples = samples
+            // A failed decode is tried again on the next sync, as before.
+            if samples.isEmpty { self.waveformURL = nil }
         }
     }
 
