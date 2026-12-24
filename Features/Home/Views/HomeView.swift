@@ -39,17 +39,8 @@ struct HomeView: View {
 
     // MARK: - StuntScope
 
-    /// The StuntScope "free right now" promo. Its last day is 31 December 2026 on the device's clock;
-    /// from 1 January 2027 the announcement stops showing by itself, so a build that is never updated
-    /// does not keep saying it after the subscription starts.
-    private enum StuntScopeFreePromo {
-        static let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
-                                        year: 2027, month: 1, day: 1).date ?? .distantPast
-        static var isActive: Bool { Date() < end }
-    }
-
     /// Library stays the first tab, so this is what existing installs see.
-    /// StuntScope 1.0 is free on the App Store for a limited time.
+    /// Shown until dismissed.
     private struct StuntScopePromoBanner: View {
         @AppStorage("dismissedStuntScopeFreePromo") private var dismissed = false
         @Environment(\.openURL) private var openURL
@@ -57,7 +48,7 @@ struct HomeView: View {
         private static let storeURL = URL(string: "https://apps.apple.com/app/id6823235453")!
 
         var body: some View {
-            if !dismissed && StuntScopeFreePromo.isActive {
+            if !dismissed {
                 HStack(alignment: .center, spacing: 8) {
                     Button { openURL(Self.storeURL) } label: {
                         HStack(alignment: .top, spacing: 12) {
@@ -70,10 +61,10 @@ struct HomeView: View {
                                 Text("StuntScope")
                                     .font(.headline)
                                     .foregroundStyle(.white)
-                                Text("Free right now")
+                                Text("Instant stunt & tumbling replay")
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(PPColors.accentYellow)
-                                Text("Record a stunt or tumbling pass. The replay opens the moment you stop.")
+                                Text("Record a pass. The replay opens the moment you stop.")
                                     .font(.caption)
                                     .foregroundStyle(.white.opacity(0.7))
                                     .fixedSize(horizontal: false, vertical: true)
@@ -82,7 +73,7 @@ struct HomeView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("StuntScope, free right now. Opens the App Store.")
+                    .accessibilityLabel("StuntScope, instant stunt and tumbling replay. Opens the App Store.")
 
                     Button { dismissed = true } label: {
                         Image(systemName: "xmark")
